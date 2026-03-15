@@ -34,21 +34,14 @@ var readFileTool = ChatTool.CreateFunctionTool(
     functionName: "Read",
     functionDescription: "Read a file",
     functionParameters: BinaryData.FromString(@"{
-        ""type"": ""function"",
-        ""function"": {
-            ""name"": ""ReadTool"",
-            ""description"": ""Read and return the contents of a file"",
-            ""parameters"": {
-                ""type"": ""object"",
-                ""properties"": {
-                    ""filepath"":{
-                    ""type"": ""string"",
-                    ""description"": ""The path to the file to read""
-                        }
-                    }
-                },
-            ""required"": [""filepath""]
-        }
+        ""type"": ""object"",
+        ""properties"": {
+            ""filepath"": {
+                ""type"": ""string"",
+                ""description"": ""The path to the file to read""
+            }
+        },
+        ""required"": [""filepath""]
     }")
     );
 
