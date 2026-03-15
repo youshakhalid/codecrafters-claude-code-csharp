@@ -1,5 +1,6 @@
 using OpenAI;
 using OpenAI.Chat;
+using System;
 using System.ClientModel;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -34,26 +35,20 @@ var readFileTool = ChatTool.CreateFunctionTool(
     functionName: "Read",
     functionDescription: "Read a file",
     functionParameters: BinaryData.FromString(@"{
-        ""type"": ""function"",
-        ""function"": {
-            ""name"": ""ReadTool"",
-            ""description"": ""Read and return the contents of a file"",
-            ""parameters"": {
-                ""type"": ""object"",
-                ""properties"": {
-                    ""filepath"":{
-                    ""type"": ""string"",
-                    ""description"": ""The path to the file to read""
-                        }
-                    }
-                },
-            ""required"": [""filepath""]
-        }
+        ""type"": ""object"",
+        ""properties"": {
+            ""filepath"": {
+                ""type"": ""string"",
+                ""description"": ""The path to the file to read""
+            }
+        },
+        ""required"": [""filepath""]
     }")
     );
+
 var chatCompletionOptions = new ChatCompletionOptions();
 chatCompletionOptions.Tools.Add(readFileTool);
-chatCompletionOptions.Temperature = 5;
+chatCompletionOptions.Temperature = 1f;
 
 ChatCompletion response = client.CompleteChat(
     [new UserChatMessage(prompt)], chatCompletionOptions
@@ -71,7 +66,6 @@ if (response.ToolCalls.Count > 0 && response.ToolCalls != null)
     new UserChatMessage(prompt), // keep original user message
     new ToolChatMessage(tool.Id, filePathResult)
     };
-    messages.Add(new ToolChatMessage(tool.Id, filePathResult));
 
     response = client.CompleteChat(messages, chatCompletionOptions);
     Console.WriteLine(response.Content[0].Text);
