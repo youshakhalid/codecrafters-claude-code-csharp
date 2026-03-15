@@ -62,6 +62,7 @@ ChatCompletion response = client.CompleteChat(
 
 if (response.ToolCalls.Count > 0 && response.ToolCalls != null)
 {
+    Console.WriteLine(tool.FunctionArguments);
     var tool = response.ToolCalls.FirstOrDefault();
     var toolArgs = JsonDocument.Parse(tool.FunctionArguments);
     var filePath = toolArgs.RootElement.GetProperty("filepath").GetString();
