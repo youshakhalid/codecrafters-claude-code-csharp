@@ -59,17 +59,23 @@ ChatCompletion response = client.CompleteChat(
     [new UserChatMessage(prompt)], chatCompletionOptions
 );
 
-if (response.ToolCalls.Count > 0 || response.ToolCalls != null)
+if (response.ToolCalls.Count > 0 && response.ToolCalls != null)
 {
     var tool = response.ToolCalls.FirstOrDefault();
     var toolArgs = JsonDocument.Parse(tool.FunctionArguments);
     var filePath = toolArgs.RootElement.GetProperty("filepath").GetString();
     string filePathResult = File.ReadAllText(filePath);
 
-    List<ChatMessage> messages = new List<ChatMessage>();
+    List<ChatMessage> messages = new List<ChatMessage> {
+
+    new UserChatMessage(prompt), // keep original user message
+    new ToolChatMessage(tool.Id, filePathResult)
+    };
     messages.Add(new ToolChatMessage(tool.Id, filePathResult));
 
-    response = client.CompleteChat(messages);
+    response = client.CompleteChat(messages, chatCompletionOptions);
+    Console.WriteLine(response.Content[0].Text);
+    return;
 }
 
 if (response.Content == null || response.Content.Count == 0)
