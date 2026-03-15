@@ -51,6 +51,7 @@ var readFileTool = ChatTool.CreateFunctionTool(
     );
 var chatCompletionOptions = new ChatCompletionOptions();
 chatCompletionOptions.Tools.Add(readFileTool);
+chatCompletionOptions.Temperature = 5;
 
 ChatCompletion response = client.CompleteChat(
     [new UserChatMessage(prompt)], chatCompletionOptions
