@@ -1,6 +1,8 @@
 using OpenAI;
 using OpenAI.Chat;
 using System.ClientModel;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 
 if (args.Length < 2 || args[0] != "-p")
 {
@@ -56,6 +58,20 @@ chatCompletionOptions.Temperature = 5;
 ChatCompletion response = client.CompleteChat(
     [new UserChatMessage(prompt)], chatCompletionOptions
 );
+
+if (response.ToolCalls.Count > 0 || response.ToolCalls != null)
+{
+    var tool = response.ToolCalls.FirstOrDefault();
+    var toolArgs = JsonDocument.Parse(tool.FunctionArguments);
+    var filePath = toolArgs.RootElement.GetProperty("filepath").GetString();
+    string filePathResult = File.ReadAllText(filePath);
+
+    response = client.CompleteChat(
+        [new UserChatMessage(new ToolChatMessage(tool.Id,filePathResult).ToString()
+            )
+        ]
+    );
+}
 
 if (response.Content == null || response.Content.Count == 0)
 {
