@@ -66,11 +66,10 @@ if (response.ToolCalls.Count > 0 || response.ToolCalls != null)
     var filePath = toolArgs.RootElement.GetProperty("filepath").GetString();
     string filePathResult = File.ReadAllText(filePath);
 
-    response = client.CompleteChat(
-        [new UserChatMessage(new ToolChatMessage(tool.Id,filePathResult).ToString()
-            )
-        ]
-    );
+    List<ChatMessage> messages = new List<ChatMessage>();
+    messages.Add(new ToolChatMessage(tool.Id, filePathResult));
+
+    response = client.CompleteChat(messages);
 }
 
 if (response.Content == null || response.Content.Count == 0)
