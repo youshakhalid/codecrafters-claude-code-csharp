@@ -48,23 +48,31 @@ var readFileTool = ChatTool.CreateFunctionTool(
 var chatCompletionOptions = new ChatCompletionOptions();
 chatCompletionOptions.Tools.Add(readFileTool);
 
-
-ChatCompletion response = client.CompleteChat(
-    [new UserChatMessage(prompt)], chatCompletionOptions
-);
-
-if (response.ToolCalls.Count > 0 && response.ToolCalls != null)
+List<UserChatMessage> userChatMessages = new List<UserChatMessage>
 {
-    var tool = response.ToolCalls.FirstOrDefault();
-    var toolArgs = JsonDocument.Parse(tool.FunctionArguments);
-    var filePath = toolArgs.RootElement.GetProperty("filepath").GetString();
-    string result = File.ReadAllText(filePath);
+(UserChatMessage)prompt
+};
 
-    Console.WriteLine(result);
-    return;
-}
+ChatCompletion response;
 
-if (response.Content == null || response.Content.Count == 0)
+do
+{
+    response = client.CompleteChat(
+    userChatMessages, chatCompletionOptions);
+
+    //Check if tool call exist
+    if (response.ToolCalls.Count > 0)
+    {
+        ChatToolCall tool = response.ToolCalls.FirstOrDefault();
+        var toolArgs = JsonDocument.Parse(tool.FunctionArguments);
+        var filePath = toolArgs.RootElement.GetProperty("filepath").GetString();
+        string result = File.ReadAllText(filePath);
+        userChatMessages.Add((UserChatMessage)response.Content.ToString());
+    }
+
+} while (response.ToolCalls.Count > 0 && response.ToolCalls != null);
+
+    if (response.Content == null || response.Content.Count == 0)
 {
     throw new Exception("No choices in response");
 }
