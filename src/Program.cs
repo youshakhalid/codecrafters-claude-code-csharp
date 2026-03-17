@@ -50,7 +50,7 @@ chatCompletionOptions.Tools.Add(readFileTool);
 
 List<ChatMessage> userChatMessages = new List<ChatMessage>
 {
-prompt
+new UserChatMessage(prompt)
 };
 
 ChatCompletion response;
@@ -63,11 +63,12 @@ do
     //Check if tool call exist
     if (response.ToolCalls.Count > 0)
     {
+        userChatMessages.Add(new AssistantChatMessage(response.ToolCalls));
         ChatToolCall tool = response.ToolCalls.FirstOrDefault();
         var toolArgs = JsonDocument.Parse(tool.FunctionArguments);
         var filePath = toolArgs.RootElement.GetProperty("file_path").GetString();
         string result = File.ReadAllText(filePath);
-        userChatMessages.Add(response.Content.ToString());
+        userChatMessages.Add(new ToolChatMessage(tool.Id, result));
     }
 
 } while (response.ToolCalls.Count > 0);
