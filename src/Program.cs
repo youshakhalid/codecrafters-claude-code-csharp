@@ -65,12 +65,12 @@ do
     {
         ChatToolCall tool = response.ToolCalls.FirstOrDefault();
         var toolArgs = JsonDocument.Parse(tool.FunctionArguments);
-        var filePath = toolArgs.RootElement.GetProperty("filepath").GetString();
+        var filePath = toolArgs.RootElement.GetProperty("file_path").GetString();
         string result = File.ReadAllText(filePath);
         userChatMessages.Add(response.Content.ToString());
     }
 
-} while (response.ToolCalls.Count > 0 && response.ToolCalls != null);
+} while (response.ToolCalls.Count > 0);
 
     if (response.Content == null || response.Content.Count == 0)
 {
