@@ -58,9 +58,9 @@ if (response.ToolCalls.Count > 0 && response.ToolCalls != null)
     var tool = response.ToolCalls.FirstOrDefault();
     var toolArgs = JsonDocument.Parse(tool.FunctionArguments);
     var filePath = toolArgs.RootElement.GetProperty("filepath").GetString();
-    string filePathResult = File.ReadAllText(filePath);
+    string result = File.ReadAllText(filePath);
 
-    Console.WriteLine(filePathResult);
+    Console.WriteLine(result);
     return;
 }
 
