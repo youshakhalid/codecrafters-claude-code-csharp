@@ -36,21 +36,21 @@ var readFileTool = ChatTool.CreateFunctionTool(
     functionParameters: BinaryData.FromString(@"{
         ""type"": ""object"",
         ""properties"": {
-            ""filepath"": {
+            ""file_path"": {
                 ""type"": ""string"",
                 ""description"": ""The path to the file to read""
             }
         },
-        ""required"": [""filepath""]
+        ""required"": [""file_path""]
     }")
     );
 
 var chatCompletionOptions = new ChatCompletionOptions();
 chatCompletionOptions.Tools.Add(readFileTool);
 
-List<UserChatMessage> userChatMessages = new List<UserChatMessage>
+List<ChatMessage> userChatMessages = new List<ChatMessage>
 {
-(UserChatMessage)prompt
+prompt
 };
 
 ChatCompletion response;
@@ -67,7 +67,7 @@ do
         var toolArgs = JsonDocument.Parse(tool.FunctionArguments);
         var filePath = toolArgs.RootElement.GetProperty("filepath").GetString();
         string result = File.ReadAllText(filePath);
-        userChatMessages.Add((UserChatMessage)response.Content.ToString());
+        userChatMessages.Add(response.Content.ToString());
     }
 
 } while (response.ToolCalls.Count > 0 && response.ToolCalls != null);
