@@ -68,6 +68,7 @@ var WriteFileTool = ChatTool.CreateFunctionTool(
 
 var chatCompletionOptions = new ChatCompletionOptions();
 chatCompletionOptions.Tools.Add(readFileTool);
+chatCompletionOptions.Tools.Add(WriteFileTool);
 
 List<ChatMessage> userChatMessages = new List<ChatMessage>
 {
