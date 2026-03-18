@@ -45,6 +45,27 @@ var readFileTool = ChatTool.CreateFunctionTool(
     }")
     );
 
+var WriteFileTool = ChatTool.CreateFunctionTool(
+    functionName: "Write",
+    functionDescription: "Write to a file",
+    functionParameters: BinaryData.FromString(@"{
+        ""type"": ""object"",
+        ""properties"": {
+            ""file_path"": {
+                ""type"": ""string"",
+                ""description"": ""The path to the file to write""
+            },
+            ""content"": {
+                ""type"":""string"",
+                ""description"":""The full text content that should be written into the file""
+            }
+        },
+        ""required"": [""file_path"",""content""]
+    }")
+    );
+
+
+
 var chatCompletionOptions = new ChatCompletionOptions();
 chatCompletionOptions.Tools.Add(readFileTool);
 
@@ -65,10 +86,22 @@ do
     {
         userChatMessages.Add(new AssistantChatMessage(response.ToolCalls));
         ChatToolCall tool = response.ToolCalls.FirstOrDefault();
-        var toolArgs = JsonDocument.Parse(tool.FunctionArguments);
-        var filePath = toolArgs.RootElement.GetProperty("file_path").GetString();
-        string result = File.ReadAllText(filePath);
-        userChatMessages.Add(new ToolChatMessage(tool.Id, result));
+        if(tool.FunctionName == "Read")
+        {
+            var toolArgs = JsonDocument.Parse(tool.FunctionArguments);
+            var filePath = toolArgs.RootElement.GetProperty("file_path").GetString();
+            string result = File.ReadAllText(filePath);
+            userChatMessages.Add(new ToolChatMessage(tool.Id, result));
+        }
+        if (tool.FunctionName == "Write")
+        {
+            var toolArgs = JsonDocument.Parse(tool.FunctionArguments);
+            var filePath = toolArgs.RootElement.GetProperty("file_path").GetString();
+            var fileContent = toolArgs.RootElement.GetProperty("content").GetString();
+            File.WriteAllText(filePath, fileContent);
+            userChatMessages.Add(new ToolChatMessage(tool.Id, "File written successfully"));
+        }
+
     }
 
 } while (response.ToolCalls.Count > 0);
