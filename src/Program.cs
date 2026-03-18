@@ -1,6 +1,7 @@
 using OpenAI;
 using OpenAI.Chat;
 using System.ClientModel;
+using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -63,12 +64,26 @@ var WriteFileTool = ChatTool.CreateFunctionTool(
         ""required"": [""file_path"",""content""]
     }")
     );
-
+var bashTool = ChatTool.CreateFunctionTool(
+    functionName: "Bash",
+    functionDescription: "Execute a shell command",
+    functionParameters: BinaryData.FromString(@"{
+        ""type"": ""object"",
+        ""properties"": {
+            ""command"": {
+                ""type"": ""string"",
+                ""description"": ""The command to execute""
+            }
+        },
+        ""required"": [""command""]
+    }")
+    );
 
 
 var chatCompletionOptions = new ChatCompletionOptions();
 chatCompletionOptions.Tools.Add(readFileTool);
 chatCompletionOptions.Tools.Add(WriteFileTool);
+chatCompletionOptions.Tools.Add(bashTool);
 
 List<ChatMessage> userChatMessages = new List<ChatMessage>
 {
@@ -87,6 +102,7 @@ do
     {
         userChatMessages.Add(new AssistantChatMessage(response.ToolCalls));
         ChatToolCall tool = response.ToolCalls.FirstOrDefault();
+
         if(tool.FunctionName == "Read")
         {
             var toolArgs = JsonDocument.Parse(tool.FunctionArguments);
@@ -94,6 +110,7 @@ do
             string result = File.ReadAllText(filePath);
             userChatMessages.Add(new ToolChatMessage(tool.Id, result));
         }
+
         if (tool.FunctionName == "Write")
         {
             var toolArgs = JsonDocument.Parse(tool.FunctionArguments);
@@ -101,6 +118,30 @@ do
             var fileContent = toolArgs.RootElement.GetProperty("content").GetString();
             File.WriteAllText(filePath, fileContent);
             userChatMessages.Add(new ToolChatMessage(tool.Id, "File written successfully"));
+        }
+        if(tool.FunctionName == "Bash")
+        {
+            var toolArgs = JsonDocument.Parse(tool.FunctionArguments);
+            var fileCommand = toolArgs.RootElement.GetProperty("command").GetString();
+            var processStartInfo = new ProcessStartInfo
+            {
+                FileName = "cmd.exe",
+                Arguments = $"-c \"{fileCommand}\"",
+                UseShellExecute = false,
+                RedirectStandardError = true,
+                RedirectStandardOutput = true,
+            };
+
+            using var process = new Process { StartInfo = processStartInfo };
+            process.Start();
+
+            string stdout = process.StandardOutput.ReadToEnd();
+            string stderr = process.StandardError.ReadToEnd();
+
+            process.WaitForExit();
+
+            string result = string.IsNullOrWhiteSpace(stderr) ? stdout : stderr;
+            userChatMessages.Add(new ToolChatMessage(tool.Id, result));
         }
 
     }
