@@ -125,7 +125,7 @@ do
             var fileCommand = toolArgs.RootElement.GetProperty("command").GetString();
             var processStartInfo = new ProcessStartInfo
             {
-                FileName = "cmd.exe",
+                FileName = "/bin/bash",
                 Arguments = $"-c \"{fileCommand}\"",
                 UseShellExecute = false,
                 RedirectStandardError = true,
